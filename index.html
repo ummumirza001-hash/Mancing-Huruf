@@ -35,33 +35,14 @@ button:focus-visible, .chip input:focus-visible + span { outline: 3px solid var(
 .ar { font-family: var(--f-arab); direction: rtl; }
 
 /* ---------- Pemandangan ---------- */
-.stage { position: relative; height: 100%; overflow: hidden; touch-action: manipulation;
-  background: linear-gradient(var(--sky-top), var(--sky-bot) var(--surf, 24%), var(--sea-top) var(--surf, 24%), var(--sea-mid) 60%, var(--sea-deep)); }
-.sun { position: absolute; right: 8%; top: 4%; width: 70px; height: 70px; border-radius: 50%; background: #ffe066; box-shadow: 0 0 0 12px rgba(255, 224, 102, .3); }
-.cloud { position: absolute; height: 26px; border-radius: 20px; background: #fff; opacity: .9; animation: drift 60s linear infinite; }
-.cloud::before, .cloud::after { content: ""; position: absolute; background: #fff; border-radius: 50%; }
-.cloud::before { width: 38px; height: 38px; left: 14px; top: -18px; }
-.cloud::after { width: 28px; height: 28px; left: 42px; top: -12px; }
-@keyframes drift { from { transform: translateX(-160px); } to { transform: translateX(110vw); } }
-.wave { position: absolute; left: 0; width: 200%; height: 22px; top: calc(var(--surfpx, 150px) - 11px); animation: wave 7s linear infinite; z-index: 2; pointer-events: none; }
-@keyframes wave { to { transform: translateX(-50%); } }
-.rays { position: absolute; inset: var(--surfpx, 150px) 0 0 0; background: repeating-linear-gradient(100deg, rgba(255,255,255,.07) 0 40px, transparent 40px 120px); pointer-events: none; }
-.seabed { position: absolute; left: -5%; right: -5%; bottom: -30px; height: 80px; background: var(--sand); border-radius: 50% 50% 0 0 / 40px 40px 0 0; box-shadow: inset 0 8px 0 var(--sand-dark); }
-.weed { position: absolute; bottom: 30px; width: 14px; border-radius: 10px 10px 4px 4px; background: #3fae6a; transform-origin: bottom center; animation: sway 4s ease-in-out infinite alternate; }
-.weed.b { background: #2f8f57; animation-duration: 5s; }
-@keyframes sway { from { transform: rotate(-8deg); } to { transform: rotate(8deg); } }
-.bubble { position: absolute; bottom: 40px; border-radius: 50%; border: 2px solid rgba(255,255,255,.7); background: rgba(255,255,255,.15); animation: rise linear infinite; pointer-events: none; }
+.stage { position: relative; height: 100%; overflow: hidden; touch-action: manipulation; background: #2fc6df; }
+/* Latar: gambar "Boy Fishing on a Turquoise Lake" (BAHAN-STORYLINE). Posisi & ukurannya dihitung di JS agar ujung joran diketahui. */
+.bg { position: absolute; left: 0; top: 0; max-width: none; pointer-events: none; user-select: none; }
+.bubble { position: absolute; bottom: 30px; border-radius: 50%; border: 2px solid rgba(255,255,255,.7); background: rgba(255,255,255,.15); animation: rise linear infinite; pointer-events: none; }
 @keyframes rise { from { transform: translateY(0); opacity: 0; } 10% { opacity: 1; } to { transform: translateY(calc(-1 * var(--rise, 400px))); opacity: 0; } }
 
-/* ---------- Perahu & kail ---------- */
-.boat { position: absolute; width: 140px; height: 90px; top: calc(var(--surfpx, 150px) - 66px); left: 0; z-index: 4; pointer-events: none; }
-.boat-bob { position: absolute; inset: 0; animation: bob 2.6s ease-in-out infinite; }
-@keyframes bob { 50% { transform: translateY(4px) rotate(1.5deg); } }
-.boat-bob > svg { width: 140px; height: 90px; display: block; }
-.boat.flip .boat-bob > svg { transform: scaleX(-1); }
-.line { position: absolute; left: 130px; top: 4px; width: 2px; height: var(--len, 0px); background: rgba(29, 53, 87, .75); }
-.boat.flip .line { left: 8px; }
-.hook { position: absolute; left: -7px; bottom: -14px; width: 16px; height: 18px; }
+/* ---------- Tali pancing dari joran anak di gambar ---------- */
+.rig { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 4; pointer-events: none; overflow: visible; }
 
 /* ---------- Ikan ---------- */
 .fish { position: absolute; left: 0; top: 0; padding: 0; border: 0; background: none; width: var(--w); height: calc(var(--w) * .66); z-index: 3; will-change: transform; }
@@ -151,42 +132,21 @@ legend { font-family: var(--f-display); font-weight: 800; font-size: 1.05rem; pa
 .spark { position: absolute; width: 10px; height: 10px; border-radius: 50%; z-index: 8; pointer-events: none; }
 
 @media (prefers-reduced-motion: reduce) {
-  .cloud, .wave, .weed, .bubble, .boat-bob, .fish .swim { animation: none; }
+  .bubble, .fish .swim { animation: none; }
 }
 </style>
 
 <div class="stage" id="stage">
-  <div class="sun"></div>
-  <div class="cloud" style="top:6%;width:90px;animation-delay:-12s"></div>
-  <div class="cloud" style="top:13%;width:70px;animation-delay:-40s;animation-duration:80s"></div>
-  <div class="rays"></div>
-  <svg class="wave" viewBox="0 0 400 22" preserveAspectRatio="none" aria-hidden="true">
-    <path d="M0 11 Q25 0 50 11 T100 11 T150 11 T200 11 T250 11 T300 11 T350 11 T400 11 V22 H0Z" fill="#6fd6e8"/>
-    <path d="M0 11 Q25 0 50 11 T100 11 T150 11 T200 11 T250 11 T300 11 T350 11 T400 11" fill="none" stroke="#fff" stroke-width="2" opacity=".8"/>
-  </svg>
+  <img class="bg" id="bg" src="bg.jpg" alt="" width="1672" height="941">
   <div id="decor"></div>
-  <div class="seabed"></div>
   <div id="pond"></div>
 
-  <div class="boat" id="boat" aria-hidden="true">
-    <div class="boat-bob">
-      <svg viewBox="0 0 140 90">
-        <line x1="96" y1="52" x2="130" y2="4" stroke="#7a4a24" stroke-width="3.5" stroke-linecap="round"/>
-        <circle cx="64" cy="26" r="11" fill="#f2c094"/>
-        <path d="M52 24 Q64 8 76 24 Q76 16 64 13 Q52 16 52 24Z" fill="#2a9d8f"/>
-        <circle cx="68" cy="26" r="1.8" fill="#1d3557"/>
-        <path d="M66 31 q3 2 6 0" stroke="#1d3557" stroke-width="1.6" fill="none" stroke-linecap="round"/>
-        <path d="M52 38 Q64 32 76 38 L78 56 H50Z" fill="#ffc93d"/>
-        <path d="M76 42 L96 50" stroke="#f2c094" stroke-width="5" stroke-linecap="round"/>
-        <path d="M6 52 H134 L114 84 H26Z" fill="#e76f51"/>
-        <path d="M12 60 H128" stroke="#fff" stroke-width="4" opacity=".85"/>
-        <circle cx="40" cy="70" r="4" fill="#fff" opacity=".85"/><circle cx="100" cy="70" r="4" fill="#fff" opacity=".85"/>
-      </svg>
-      <div class="line" id="line">
-        <svg class="hook" viewBox="0 0 16 18"><path d="M8 0 V11 a4 4 0 0 1 -8 0 V8" fill="none" stroke="#4f6485" stroke-width="2.4" stroke-linecap="round"/></svg>
-      </div>
-    </div>
-  </div>
+  <svg class="rig" id="rig" aria-hidden="true">
+    <path id="lineP" d="" fill="none" stroke="rgba(255,255,255,.95)" stroke-width="2.2" stroke-linecap="round"/>
+    <g id="hookG" visibility="hidden">
+      <path d="M0 0 V9 a4 4 0 0 1 -8 0 V6" fill="none" stroke="#3a4a63" stroke-width="2.4" stroke-linecap="round"/>
+    </g>
+  </svg>
 
   <!-- HUD -->
   <div class="hud" id="hud" hidden>
@@ -298,14 +258,14 @@ legend { font-family: var(--f-display); font-weight: 800; font-size: 1.05rem; pa
   const PRAISE = ['Masya Allah, hebat!', 'Pintar sekali!', 'Barakallah, benar!', 'Wah, dapat ikannya!', 'Alhamdulillah, tepat!'];
 
   const $ = id => document.getElementById(id);
-  const stage = $('stage'), pond = $('pond'), boat = $('boat'), line = $('line');
+  const stage = $('stage'), pond = $('pond');
   const rnd = (a, b) => a + Math.random() * (b - a);
   const pick = a => a[Math.floor(Math.random() * a.length)];
   const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   const wait = ms => new Promise(r => setTimeout(r, ms));
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  const S = { muted: false, playing: false, paused: false, busy: false, fish: [], targets: [], ti: 0, caught: [], mistakes: 0, missOnTarget: 0, W: 0, H: 0, surf: 150, fw: 110, lanes: [], last: 0, boatTip: 0 };
+  const S = { muted: false, playing: false, paused: false, busy: false, fish: [], targets: [], ti: 0, caught: [], mistakes: 0, missOnTarget: 0, W: 0, H: 0, surf: 150, fw: 110, lanes: [], last: 0, tip: { x: 0, y: 0 } };
 
   /* ---------- suara ---------- */
   let ac;
@@ -366,25 +326,30 @@ legend { font-family: var(--f-display); font-weight: 800; font-size: 1.05rem; pa
   }
 
   /* ---------- pemandangan ---------- */
+  // Titik penting pada gambar latar asli (1672 x 941 px)
+  const IMG = { w: 1672, h: 941, tipX: 517, tipY: 206, shore: 232, boyR: 370, boyB: 610 };
   function measure() {
     S.W = stage.clientWidth; S.H = stage.clientHeight;
-    S.surf = Math.round(Math.max(S.W < 620 ? 190 : 150, S.H * .26));
+    // gambar menutupi layar; di layar tegak digeser supaya anak & jorannya tetap terlihat
+    const s = Math.max(S.W / IMG.w, S.H / IMG.h), dw = IMG.w * s, dh = IMG.h * s;
+    let ox = S.W / S.H < 1.2 ? S.W * .9 - IMG.tipX * s : (S.W - dw) / 2;
+    ox = Math.min(0, Math.max(S.W - dw, ox));
+    const oy = (S.H - dh) * .2;
+    Object.assign($('bg').style, { width: dw + 'px', height: dh + 'px', transform: `translate(${ox}px, ${oy}px)` });
+    S.tip = { x: ox + IMG.tipX * s, y: oy + IMG.tipY * s };
+    S.surf = Math.round(oy + IMG.shore * s);
+    S.boy = { r: ox + IMG.boyR * s, b: oy + IMG.boyB * s };
     S.fw = Math.round(Math.max(92, Math.min(150, S.W * .15)));
-    stage.style.setProperty('--surfpx', S.surf + 'px');
-    stage.style.setProperty('--surf', (S.surf / S.H * 100) + '%');
-    const top = S.surf + 30, bottom = S.H - 70 - S.fw * .66;
+    const hudBottom = S.W <= 620 ? 140 : 80;
+    let top = Math.max(S.surf + 24, hudBottom);
+    const bottom = S.H - 24 - S.fw * .66;
+    // layar sempit: anak memenuhi lebar layar, jadi ikan berenang di bawah dermaga saja
+    if (S.boy.r > S.W * .5) top = Math.max(top, Math.min(S.boy.b - S.fw * .3, bottom - S.fw * 1.6));
     const n = Math.max(2, Math.min(5, Math.floor((bottom - top) / (S.fw * .78)) + 1));
-    S.lanes = Array.from({ length: n }, (_, i) => n === 1 ? top : top + (bottom - top) * i / (n - 1));
+    S.lanes = Array.from({ length: n }, (_, i) => top + (bottom - top) * i / (n - 1));
   }
   function decorate() {
     const d = $('decor'); d.innerHTML = '';
-    const W = stage.clientWidth;
-    for (let x = 20; x < W; x += rnd(70, 150)) {
-      const w = document.createElement('div');
-      w.className = 'weed' + (Math.random() < .5 ? ' b' : '');
-      w.style.left = x + 'px'; w.style.height = rnd(40, 110) + 'px'; w.style.animationDelay = -rnd(0, 4) + 's';
-      d.appendChild(w);
-    }
     for (let i = 0; i < 9; i++) {
       const b = document.createElement('div'); const s = rnd(6, 16);
       b.className = 'bubble';
@@ -417,8 +382,13 @@ legend { font-family: var(--f-display); font-weight: 800; font-size: 1.05rem; pa
     }
     return BY[pick(pool.length ? pool : LETTERS.map(l => l.g).filter(g => g !== t.g))];
   }
+  // Jalur yang setinggi dermaga & anak: ikan berbalik di depan dermaga, tidak melewati anak.
+  const laneMin = lane => S.lanes[lane] + S.fw * .33 < S.boy.b ? S.boy.r : null;
+  function turn(f, dir) { f.dir = dir; f.el.classList.toggle('left', dir < 0); }
   function spawn(lane, L, enterFromEdge = true, x0) {
-    const dir = Math.random() < .5 ? 1 : -1;
+    const min = laneMin(lane);
+    const dir = enterFromEdge && min != null ? -1 : Math.random() < .5 ? 1 : -1;
+    if (x0 != null && min != null) x0 = Math.max(x0, min + 10);
     const w = S.fw * rnd(.92, 1.08);
     const [c, c2] = pick(FISH_COLORS);
     const el = document.createElement('button');
@@ -455,7 +425,11 @@ legend { font-family: var(--f-display); font-weight: 800; font-size: 1.05rem; pa
     if (onScreen) return;
     // ganti huruf salah satu ikan yang sedang di luar layar, atau datangkan ikan baru
     const off = S.fish.find(f => !f.gone && !f.caught && (f.x < -f.w || f.x > S.W));
-    if (off) { off.L = t; off.el.querySelector('.badge').textContent = t.g; off.el.setAttribute('aria-label', 'Ikan huruf ' + t.n); off.x = off.dir > 0 ? -off.w : S.W; }
+    if (off) {
+      off.L = t; off.el.querySelector('.badge').textContent = t.g; off.el.setAttribute('aria-label', 'Ikan huruf ' + t.n);
+      if (laneMin(off.lane) != null) turn(off, -1);
+      off.x = off.dir > 0 ? -off.w : S.W;
+    }
     else spawn(Math.floor(Math.random() * S.lanes.length), t, true);
   }
 
@@ -466,6 +440,8 @@ legend { font-family: var(--f-display); font-weight: 800; font-size: 1.05rem; pa
       for (const f of S.fish) {
         if (f.gone || f.caught) continue;
         f.x += f.dir * f.speed * dt;
+        const min = laneMin(f.lane);
+        if (min != null && f.dir < 0 && f.x < min) { f.x = min; turn(f, 1); }
         if ((f.dir > 0 && f.x > S.W + 20) || (f.dir < 0 && f.x < -f.w - 20)) {
           f.gone = true; f.el.remove();
           if (S.fish.filter(g => !g.gone).length < S.base) spawn(f.lane, chooseLetter(), true);
@@ -489,27 +465,26 @@ legend { font-family: var(--f-display); font-weight: 800; font-size: 1.05rem; pa
       requestAnimationFrame(step);
     });
   }
-  const boatTop = () => S.surf - 66;
-  function setBoat(tipX) {
-    const flip = tipX < 150;
-    boat.classList.toggle('flip', flip);
-    boat.style.left = (tipX - (flip ? 9 : 131)) + 'px';
-    S.boatTip = tipX;
+  // Tali dari ujung joran (di gambar) ke titik (x, y); sag = seberapa melengkung.
+  function setLine(x, y, sag = 0) {
+    const t = S.tip, p = $('lineP'), h = $('hookG');
+    if (x == null) { p.setAttribute('d', ''); h.setAttribute('visibility', 'hidden'); return; }
+    const mx = (t.x + x) / 2, my = (t.y + y) / 2 + sag;
+    p.setAttribute('d', `M${t.x} ${t.y} Q${mx} ${my} ${x} ${y}`);
+    h.setAttribute('transform', `translate(${x + 4} ${y - 2})`);
+    h.setAttribute('visibility', 'visible');
   }
-  const setLen = px => line.style.setProperty('--len', Math.max(0, px) + 'px');
+  const hookPoint = f => ({ x: f.x + f.w * .5, y: f.y + f.h * .3 });
 
   async function tap(f) {
     if (!S.playing || S.paused || S.busy || f.caught) return;
     actx();
     S.busy = true; f.caught = true;
     const target = S.targets[S.ti];
-    const tipX = f.x + f.w * .5;
-    const from = S.boatTip;
-    const hookAt = () => f.y + f.h * .32 - (boatTop() + 4);
-    await tween(380, k => setBoat(from + (tipX - from) * k));
+    const t = S.tip, hp = hookPoint(f);
+    // lempar kail: melengkung ke atas lalu jatuh di ikan
     sfx.plop();
-    const depth = hookAt();
-    await tween(450, k => setLen(depth * k));
+    await tween(520, k => setLine(t.x + (hp.x - t.x) * k, t.y + (hp.y - t.y) * k - Math.sin(k * Math.PI) * 60, 30 * k));
     if (f.L === target) {
       sfx.good();
       clearHint();
@@ -517,8 +492,10 @@ legend { font-family: var(--f-display); font-weight: 800; font-size: 1.05rem; pa
       f.el.disabled = true;
       await tween(220, k => { f.rot = -70 * k * f.dir; f.scale = 1; place(f, 0); });
       sfx.reel();
-      const y0 = f.y;
-      await tween(650, k => { const len = depth * (1 - k); setLen(len); f.y = y0 - depth * k; place(f, 0); });
+      // tarik ikan ke arah joran
+      const x0 = f.x, y0 = f.y, ex = t.x - f.w * .5 + (t.x > S.W / 2 ? -40 : 40), ey = Math.max(t.y + 20, S.surf - f.h * .2);
+      await tween(700, k => { f.x = x0 + (ex - x0) * k; f.y = y0 + (ey - y0) * k; place(f, 0); const q = hookPoint(f); setLine(q.x, q.y - f.h * .1, 30 * (1 - k)); });
+      setLine(null);
       say(target);
       // ikan melompat ke ember
       const b = $('bucket').getBoundingClientRect(), s = stage.getBoundingClientRect();
@@ -540,7 +517,8 @@ legend { font-family: var(--f-display); font-weight: 800; font-size: 1.05rem; pa
       S.mistakes++; S.missOnTarget++;
       f.el.classList.add('shake');
       toast(`Ini <span class="ar" lang="ar">${f.L.g}</span> ${f.L.n}. Cari ${S.hint === 'ear' ? 'huruf yang disebut' : `<span class="ar" lang="ar">${target.g}</span>`} ya!`, 'bad');
-      await tween(420, k => setLen(depth * (1 - k)));
+      await tween(420, k => setLine(hp.x + (t.x - hp.x) * k, hp.y + (t.y - hp.y) * k, 30 * (1 - k)));
+      setLine(null);
       f.el.classList.remove('shake');
       f.caught = false; f.speed *= 1.6;
       S.busy = false;
@@ -613,7 +591,7 @@ legend { font-family: var(--f-display); font-weight: 800; font-size: 1.05rem; pa
     readOptions(); actx();
     S.targets = buildTargets(); S.ti = 0; S.caught = []; S.mistakes = 0; S.busy = false; S.paused = false;
     $('menu').hidden = true; $('endOv').hidden = true; $('pauseOv').hidden = true; $('hud').hidden = false;
-    measure(); decorate(); setLen(0); setBoat(S.W / 2);
+    measure(); decorate(); setLine(null);
     fillPond(); updateCount(false);
     S.playing = true; S.last = 0; requestAnimationFrame(loop);
     nextTarget();
@@ -645,11 +623,11 @@ legend { font-family: var(--f-display); font-weight: 800; font-size: 1.05rem; pa
   $('againBtn').addEventListener('click', start);
   $('toMenuBtn').addEventListener('click', toMenu);
   addEventListener('resize', () => {
-    if (!S.playing) { measure(); decorate(); setBoat(S.W * .5); return; }
+    if (!S.playing) { measure(); decorate(); return; }
     const old = S.lanes.slice(); measure();
     S.fish.forEach(f => { if (!f.caught) f.y = S.lanes[Math.min(f.lane, S.lanes.length - 1)] ?? f.y; });
     if (old.length !== S.lanes.length) S.fish.forEach(f => (f.lane = Math.min(f.lane, S.lanes.length - 1)));
-    decorate(); setBoat(Math.min(S.boatTip, S.W - 20));
+    decorate(); setLine(null);
   });
 
   try {
@@ -659,7 +637,8 @@ legend { font-family: var(--f-display); font-weight: 800; font-size: 1.05rem; pa
       set('group', o.group); set('hint', o.hint); set('count', o.n);
     }
   } catch (e) {}
-  drawMute(); measure(); decorate(); setBoat(S.W * .5);
-  requestAnimationFrame(() => { if (!S.playing) { measure(); setBoat(S.W * .5); } });
+  drawMute(); measure(); decorate();
+  requestAnimationFrame(() => { if (!S.playing) measure(); });
+  $("bg").addEventListener("load", () => { if (!S.playing) measure(); });
 })();
 </script>
