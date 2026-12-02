@@ -1,0 +1,665 @@
+<title>Mancing Huruf Hijaiyah</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@600;700;800&family=Noto+Naskh+Arabic:wght@700&display=swap">
+<style>
+/* Satu dunia bawah laut (sengaja satu tema): langit tipis di atas, perahu di permukaan, ikan berenang di jalur-jalur air. */
+:root {
+  --sky-top: #8fd3ff;
+  --sky-bot: #d9f3ff;
+  --sea-top: #6fd6e8;
+  --sea-mid: #2a93c9;
+  --sea-deep: #135a8c;
+  --sand: #f3d59a;
+  --sand-dark: #e2bb72;
+  --ink: #1d3557;
+  --ink-soft: #4f6485;
+  --card: #fffdf6;
+  --coral: #ff7a59;
+  --gold: #ffc93d;
+  --good: #1f9254;
+  --bad: #d64545;
+  --f-display: "Baloo 2", "Nunito", system-ui, sans-serif;
+  --f-body: "Nunito", system-ui, sans-serif;
+  --f-arab: "Noto Naskh Arabic", "Amiri", "Traditional Arabic", serif;
+  color-scheme: light;
+}
+[hidden] { display: none !important; }
+html, body { height: 100%; }
+body { margin: 0; background: var(--sea-mid); color: var(--ink); font-family: var(--f-body); overflow: hidden; -webkit-tap-highlight-color: transparent; user-select: none; }
+button { font: inherit; color: inherit; cursor: pointer; }
+button:focus-visible, .chip input:focus-visible + span { outline: 3px solid var(--ink); outline-offset: 3px; }
+.ar { font-family: var(--f-arab); direction: rtl; }
+
+/* ---------- Pemandangan ---------- */
+.stage { position: relative; height: 100%; overflow: hidden; touch-action: manipulation;
+  background: linear-gradient(var(--sky-top), var(--sky-bot) var(--surf, 24%), var(--sea-top) var(--surf, 24%), var(--sea-mid) 60%, var(--sea-deep)); }
+.sun { position: absolute; right: 8%; top: 4%; width: 70px; height: 70px; border-radius: 50%; background: #ffe066; box-shadow: 0 0 0 12px rgba(255, 224, 102, .3); }
+.cloud { position: absolute; height: 26px; border-radius: 20px; background: #fff; opacity: .9; animation: drift 60s linear infinite; }
+.cloud::before, .cloud::after { content: ""; position: absolute; background: #fff; border-radius: 50%; }
+.cloud::before { width: 38px; height: 38px; left: 14px; top: -18px; }
+.cloud::after { width: 28px; height: 28px; left: 42px; top: -12px; }
+@keyframes drift { from { transform: translateX(-160px); } to { transform: translateX(110vw); } }
+.wave { position: absolute; left: 0; width: 200%; height: 22px; top: calc(var(--surfpx, 150px) - 11px); animation: wave 7s linear infinite; z-index: 2; pointer-events: none; }
+@keyframes wave { to { transform: translateX(-50%); } }
+.rays { position: absolute; inset: var(--surfpx, 150px) 0 0 0; background: repeating-linear-gradient(100deg, rgba(255,255,255,.07) 0 40px, transparent 40px 120px); pointer-events: none; }
+.seabed { position: absolute; left: -5%; right: -5%; bottom: -30px; height: 80px; background: var(--sand); border-radius: 50% 50% 0 0 / 40px 40px 0 0; box-shadow: inset 0 8px 0 var(--sand-dark); }
+.weed { position: absolute; bottom: 30px; width: 14px; border-radius: 10px 10px 4px 4px; background: #3fae6a; transform-origin: bottom center; animation: sway 4s ease-in-out infinite alternate; }
+.weed.b { background: #2f8f57; animation-duration: 5s; }
+@keyframes sway { from { transform: rotate(-8deg); } to { transform: rotate(8deg); } }
+.bubble { position: absolute; bottom: 40px; border-radius: 50%; border: 2px solid rgba(255,255,255,.7); background: rgba(255,255,255,.15); animation: rise linear infinite; pointer-events: none; }
+@keyframes rise { from { transform: translateY(0); opacity: 0; } 10% { opacity: 1; } to { transform: translateY(calc(-1 * var(--rise, 400px))); opacity: 0; } }
+
+/* ---------- Perahu & kail ---------- */
+.boat { position: absolute; width: 140px; height: 90px; top: calc(var(--surfpx, 150px) - 66px); left: 0; z-index: 4; pointer-events: none; }
+.boat-bob { position: absolute; inset: 0; animation: bob 2.6s ease-in-out infinite; }
+@keyframes bob { 50% { transform: translateY(4px) rotate(1.5deg); } }
+.boat-bob > svg { width: 140px; height: 90px; display: block; }
+.boat.flip .boat-bob > svg { transform: scaleX(-1); }
+.line { position: absolute; left: 130px; top: 4px; width: 2px; height: var(--len, 0px); background: rgba(29, 53, 87, .75); }
+.boat.flip .line { left: 8px; }
+.hook { position: absolute; left: -7px; bottom: -14px; width: 16px; height: 18px; }
+
+/* ---------- Ikan ---------- */
+.fish { position: absolute; left: 0; top: 0; padding: 0; border: 0; background: none; width: var(--w); height: calc(var(--w) * .66); z-index: 3; will-change: transform; }
+.fish svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.fish.left svg { transform: scaleX(-1); }
+.fish .swim { animation: wiggle .7s ease-in-out infinite alternate; transform-origin: 60% 50%; }
+@keyframes wiggle { from { transform: rotate(-3deg); } to { transform: rotate(3deg); } }
+.fish .badge { position: absolute; top: 52%; left: 52%; width: 46%; aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%; background: rgba(255,255,255,.92); display: grid; place-items: center;
+  font-family: var(--f-arab); font-weight: 700; font-size: calc(var(--w) * .23); line-height: 1; color: var(--ink); pointer-events: none; padding-top: .12em; box-sizing: border-box; }
+.fish.left .badge { left: 48%; }
+.fish.shake { animation: shake .45s; }
+@keyframes shake { 20%, 60% { margin-left: -8px; } 40%, 80% { margin-left: 8px; } }
+.fish.hint .badge { box-shadow: 0 0 0 5px var(--gold), 0 0 22px 6px rgba(255, 201, 61, .8); animation: pulse 1s ease-in-out infinite; }
+@keyframes pulse { 50% { transform: translate(-50%, -50%) scale(1.12); } }
+.fish:disabled { cursor: default; }
+
+/* ---------- HUD ---------- */
+.hud { position: absolute; left: 0; right: 0; top: 0; z-index: 6; display: flex; align-items: flex-start; gap: 10px;
+  padding: 10px max(12px, env(safe-area-inset-right, 0px)) 0 max(12px, env(safe-area-inset-left, 0px)); }
+.icon-btn { width: 50px; height: 50px; border-radius: 50%; border: 0; background: var(--card); display: grid; place-items: center; box-shadow: 0 4px 0 rgba(29, 53, 87, .2); flex: none; }
+.icon-btn svg { width: 24px; height: 24px; }
+.target { display: flex; align-items: center; gap: 10px; background: var(--card); border-radius: 22px; padding: 6px 8px 6px 14px; box-shadow: 0 5px 0 rgba(29, 53, 87, .18); min-width: 0; margin-inline: auto; }
+.t-text { display: grid; min-width: 0; }
+.t-label { font-size: .74rem; font-weight: 800; color: var(--ink-soft); text-transform: uppercase; letter-spacing: .06em; }
+.t-name { font-family: var(--f-display); font-weight: 800; font-size: 1.35rem; line-height: 1.1; }
+.t-glyph { font-family: var(--f-arab); font-size: 2.4rem; line-height: 1; width: 60px; height: 60px; display: grid; place-items: center; background: #fff0c2; border-radius: 16px; padding-top: .1em; box-sizing: border-box; }
+.t-glyph.secret { color: var(--ink-soft); font-family: var(--f-display); font-size: 2rem; padding: 0; }
+.say { width: 46px; height: 46px; border-radius: 50%; border: 0; background: var(--coral); color: #fff; display: grid; place-items: center; flex: none; }
+.say svg { width: 24px; height: 24px; }
+.bucket { display: flex; align-items: center; gap: 6px; background: var(--card); border-radius: 18px; padding: 6px 12px; box-shadow: 0 5px 0 rgba(29, 53, 87, .18); font-family: var(--f-display); font-weight: 800; font-size: 1.2rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.bucket svg { width: 34px; height: 24px; }
+.bucket.pop { animation: pop .4s; }
+@keyframes pop { 40% { transform: scale(1.18); } }
+.logo-hud { width: 50px; height: 50px; border-radius: 12px; flex: none; box-shadow: 0 4px 0 rgba(29, 53, 87, .2); background: #fff; }
+.side { display: flex; gap: 8px; }
+@media (max-width: 620px) {
+  .hud { flex-wrap: wrap; gap: 8px; }
+  .target { order: 3; flex-basis: 100%; justify-content: center; margin: 0; padding-block: 4px; }
+  .t-glyph { width: 50px; height: 50px; font-size: 2rem; }
+  .icon-btn, .logo-hud { width: 44px; height: 44px; }
+  .bucket { margin-left: auto; }
+}
+
+/* ---------- Layar & panel ---------- */
+.overlay { position: absolute; inset: 0; z-index: 10; display: grid; place-items: center; overflow-y: auto;
+  padding: max(16px, env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) max(16px, env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px));
+  background: rgba(19, 90, 140, .35); }
+.overlay.clear { background: none; pointer-events: none; }
+.panel { width: min(640px, 100%); background: var(--card); border-radius: 28px; padding: 24px clamp(18px, 4vw, 36px) 28px; box-shadow: 0 10px 0 rgba(19, 90, 140, .35); display: grid; gap: 16px; justify-items: center; text-align: center; box-sizing: border-box; }
+.logo-top { width: 78px; height: 78px; border-radius: 18px; box-shadow: 0 4px 0 rgba(29, 53, 87, .15); }
+.title { font-family: var(--f-display); font-weight: 800; font-size: clamp(2.2rem, 7vw, 3.3rem); line-height: 1; margin: 0; text-wrap: balance; }
+.title em { font-style: normal; color: var(--coral); }
+.title .ar { display: block; font-size: .5em; color: var(--ink-soft); margin-top: 10px; }
+.lead { margin: 0; font-size: 1.05rem; color: var(--ink-soft); font-weight: 700; text-wrap: balance; max-width: 46ch; }
+fieldset { border: 0; margin: 0; padding: 0; width: 100%; }
+legend { font-family: var(--f-display); font-weight: 800; font-size: 1.05rem; padding: 0; margin: 0 auto 8px; }
+.chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.chip input { position: absolute; opacity: 0; pointer-events: none; }
+.chip > span { display: grid; gap: 2px; padding: 9px 14px; border-radius: 16px; background: #e8f5fb; border: 3px solid transparent; font-weight: 800; min-width: 92px; cursor: pointer; transition: transform .12s; }
+.chip > span small { font-family: var(--f-arab); font-size: .92rem; font-weight: 700; color: var(--ink-soft); direction: rtl; }
+.chip > span small.lt { font-family: var(--f-body); direction: ltr; font-size: .78rem; }
+.chip input:checked + span { background: #fff0c2; border-color: var(--gold); transform: translateY(-2px); }
+.btn { border: 0; border-radius: 999px; padding: 13px 32px; font-family: var(--f-display); font-weight: 800; font-size: 1.3rem; background: var(--coral); color: #fff; box-shadow: 0 6px 0 #c9553a; transition: transform .1s, box-shadow .1s; }
+.btn:active { transform: translateY(4px); box-shadow: 0 2px 0 #c9553a; }
+.btn.alt { background: #fff; color: var(--ink); box-shadow: 0 6px 0 #c4d3e0; border: 2px solid #dbe6ef; }
+.row { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+.foot { font-size: .82rem; color: var(--ink-soft); margin: 0; }
+.big-glyph { font-family: var(--f-arab); font-size: 5rem; line-height: 1.2; background: #fff0c2; border-radius: 24px; width: 130px; height: 130px; display: grid; place-items: center; }
+.stars { display: flex; gap: 6px; }
+.stars svg { width: 46px; height: 46px; }
+.stars .on path { fill: var(--gold); stroke: #d9a200; }
+.stars path { fill: #e4e9ef; stroke: #c9d2dc; stroke-width: 1.4; }
+.tank { width: 100%; border-radius: 20px; padding: 12px; box-sizing: border-box; background: linear-gradient(#bfeaf5, #5bb6dc); border: 4px solid #9fd3e6; display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 10px; }
+.tank .mini { width: 82px; position: relative; }
+.tank .mini svg { width: 82px; height: 54px; display: block; }
+.tank .mini .badge { position: absolute; left: 53%; top: 27px; transform: translate(-50%, -50%); width: 34px; height: 34px; border-radius: 50%; background: rgba(255,255,255,.92); display: grid; place-items: center; font-family: var(--f-arab); font-weight: 700; font-size: 1.3rem; padding-top: .1em; box-sizing: border-box; }
+.tank .mini small { display: block; font-weight: 800; font-size: .78rem; color: var(--ink); }
+
+/* ---------- Pesan ---------- */
+.banner { font-family: var(--f-display); font-weight: 800; font-size: clamp(1.6rem, 6vw, 2.6rem); color: #fff; text-shadow: 0 3px 0 rgba(29, 53, 87, .45); background: rgba(29, 53, 87, .35); padding: 10px 26px; border-radius: 24px; animation: bannerIn .35s ease-out; text-align: center; }
+.banner .ar { font-size: 1.3em; margin-inline: 8px; }
+@keyframes bannerIn { from { transform: scale(.6); opacity: 0; } }
+.toast { position: absolute; left: 50%; bottom: calc(22px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); z-index: 7; background: var(--card); border-radius: 18px; padding: 10px 18px; font-weight: 800; font-size: 1.05rem; box-shadow: 0 5px 0 rgba(29, 53, 87, .2); max-width: calc(100% - 32px); text-align: center; box-sizing: border-box; animation: bannerIn .25s ease-out; }
+.toast.good { color: var(--good); }
+.toast.bad { color: var(--bad); }
+.toast .ar { font-size: 1.3em; }
+.spark { position: absolute; width: 10px; height: 10px; border-radius: 50%; z-index: 8; pointer-events: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .cloud, .wave, .weed, .bubble, .boat-bob, .fish .swim { animation: none; }
+}
+</style>
+
+<div class="stage" id="stage">
+  <div class="sun"></div>
+  <div class="cloud" style="top:6%;width:90px;animation-delay:-12s"></div>
+  <div class="cloud" style="top:13%;width:70px;animation-delay:-40s;animation-duration:80s"></div>
+  <div class="rays"></div>
+  <svg class="wave" viewBox="0 0 400 22" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M0 11 Q25 0 50 11 T100 11 T150 11 T200 11 T250 11 T300 11 T350 11 T400 11 V22 H0Z" fill="#6fd6e8"/>
+    <path d="M0 11 Q25 0 50 11 T100 11 T150 11 T200 11 T250 11 T300 11 T350 11 T400 11" fill="none" stroke="#fff" stroke-width="2" opacity=".8"/>
+  </svg>
+  <div id="decor"></div>
+  <div class="seabed"></div>
+  <div id="pond"></div>
+
+  <div class="boat" id="boat" aria-hidden="true">
+    <div class="boat-bob">
+      <svg viewBox="0 0 140 90">
+        <line x1="96" y1="52" x2="130" y2="4" stroke="#7a4a24" stroke-width="3.5" stroke-linecap="round"/>
+        <circle cx="64" cy="26" r="11" fill="#f2c094"/>
+        <path d="M52 24 Q64 8 76 24 Q76 16 64 13 Q52 16 52 24Z" fill="#2a9d8f"/>
+        <circle cx="68" cy="26" r="1.8" fill="#1d3557"/>
+        <path d="M66 31 q3 2 6 0" stroke="#1d3557" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+        <path d="M52 38 Q64 32 76 38 L78 56 H50Z" fill="#ffc93d"/>
+        <path d="M76 42 L96 50" stroke="#f2c094" stroke-width="5" stroke-linecap="round"/>
+        <path d="M6 52 H134 L114 84 H26Z" fill="#e76f51"/>
+        <path d="M12 60 H128" stroke="#fff" stroke-width="4" opacity=".85"/>
+        <circle cx="40" cy="70" r="4" fill="#fff" opacity=".85"/><circle cx="100" cy="70" r="4" fill="#fff" opacity=".85"/>
+      </svg>
+      <div class="line" id="line">
+        <svg class="hook" viewBox="0 0 16 18"><path d="M8 0 V11 a4 4 0 0 1 -8 0 V8" fill="none" stroke="#4f6485" stroke-width="2.4" stroke-linecap="round"/></svg>
+      </div>
+    </div>
+  </div>
+
+  <!-- HUD -->
+  <div class="hud" id="hud" hidden>
+    <div class="side">
+      <button class="icon-btn" id="pauseBtn" type="button" aria-label="Jeda">
+        <svg viewBox="0 0 24 24"><rect x="6" y="5" width="4" height="14" rx="1.5" fill="#1d3557"/><rect x="14" y="5" width="4" height="14" rx="1.5" fill="#1d3557"/></svg>
+      </button>
+    </div>
+    <div class="target">
+      <div class="t-glyph ar" id="tGlyph">ب</div>
+      <div class="t-text"><span class="t-label">Pancing ikan</span><span class="t-name" id="tName">Ba</span></div>
+      <button class="say" id="sayBtn" type="button" aria-label="Dengarkan lagi">
+        <svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z" fill="#fff"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+    <div class="bucket" id="bucket" aria-live="polite">
+      <svg viewBox="0 0 34 24"><path d="M8 12 L1 4 Q3 12 1 20Z" fill="#ff7a59"/><ellipse cx="19" cy="12" rx="13" ry="9" fill="#ff7a59"/><circle cx="26" cy="10" r="2" fill="#fff"/></svg>
+      <span id="count">0/8</span>
+    </div>
+    <div class="side">
+      <button class="icon-btn" id="muteBtn" type="button" aria-label="Matikan suara" aria-pressed="false"></button>
+      <img class="logo-hud" src="logo.png" alt="Logo PAUD KB TAUD SaQu Zidna Ilma">
+    </div>
+  </div>
+
+  <!-- Menu -->
+  <div class="overlay" id="menu">
+    <form class="panel" id="menuForm">
+      <img class="logo-top" src="logo.png" alt="Logo PAUD KB TAUD SaQu Zidna Ilma">
+      <h1 class="title">Mancing <em>Huruf</em><span class="ar">صيد الحروف</span></h1>
+      <p class="lead">Dengarkan huruf yang disebut, lalu sentuh ikan yang membawa huruf itu. Kailnya akan menangkap ikan untukmu!</p>
+      <fieldset>
+        <legend>Pilih huruf</legend>
+        <div class="chips">
+          <label class="chip"><input type="radio" name="group" id="g1" value="g1" checked><span>Alif – Kha<small>ا ب ت ث ج ح خ</small></span></label>
+          <label class="chip"><input type="radio" name="group" id="g2" value="g2"><span>Dal – Dhad<small>د ذ ر ز س ش ص ض</small></span></label>
+          <label class="chip"><input type="radio" name="group" id="g3" value="g3"><span>Tha – Qaf<small>ط ظ ع غ ف ق</small></span></label>
+          <label class="chip"><input type="radio" name="group" id="g4" value="g4"><span>Kaf – Ya<small>ك ل م ن و ه ء ي</small></span></label>
+          <label class="chip"><input type="radio" name="group" id="gm" value="mirip"><span>Huruf Mirip<small>ب ت ث · ج ح خ</small></span></label>
+          <label class="chip"><input type="radio" name="group" id="ga" value="all"><span>Semua Huruf<small>٢٩ حرفا</small></span></label>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>Petunjuk</legend>
+        <div class="chips">
+          <label class="chip"><input type="radio" name="hint" id="h-see" value="see" checked><span>Lihat &amp; Dengar<small class="lt">huruf tampil di papan</small></span></label>
+          <label class="chip"><input type="radio" name="hint" id="h-ear" value="ear"><span>Dengar Saja<small class="lt">lebih menantang</small></span></label>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>Jumlah ikan</legend>
+        <div class="chips">
+          <label class="chip"><input type="radio" name="count" id="c6" value="6" checked><span>Sebentar<small class="lt">6 ikan</small></span></label>
+          <label class="chip"><input type="radio" name="count" id="c10" value="10"><span>Lama<small class="lt">10 ikan</small></span></label>
+        </div>
+      </fieldset>
+      <button class="btn" type="submit">Ayo Mancing!</button>
+      <p class="foot">PAUD KB TAUD SaQu Zidna Ilma · Mengenal Huruf Hijaiyah</p>
+    </form>
+  </div>
+
+  <div class="overlay clear" id="bannerWrap" hidden><div class="banner" id="banner"></div></div>
+
+  <div class="overlay" id="pauseOv" hidden>
+    <div class="panel">
+      <img class="logo-top" src="logo.png" alt="Logo PAUD KB TAUD SaQu Zidna Ilma">
+      <h2 class="title" style="font-size:2.2rem">Istirahat dulu</h2>
+      <div class="row">
+        <button class="btn" id="resumeBtn" type="button">Lanjut</button>
+        <button class="btn alt" id="menuBtn" type="button">Menu</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="overlay" id="endOv" hidden>
+    <div class="panel">
+      <img class="logo-top" src="logo.png" alt="Logo PAUD KB TAUD SaQu Zidna Ilma">
+      <h2 class="title" style="font-size:clamp(2rem,6vw,2.8rem)">Masya Allah,<br><em>hebat sekali!</em></h2>
+      <div class="stars" id="stars" aria-label="Bintang"></div>
+      <p class="lead" id="endMsg"></p>
+      <div class="tank" id="tank" aria-label="Akuarium ikan yang tertangkap"></div>
+      <div class="row">
+        <button class="btn" id="againBtn" type="button">Main Lagi</button>
+        <button class="btn alt" id="toMenuBtn" type="button">Ganti Pilihan</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toastWrap"></div>
+</div>
+
+<script>
+(() => {
+  // [huruf, nama, nama Arab, file rekaman di folder audio/]
+  const LETTERS = [
+    ['ا','Alif','ألف','alif'],['ب','Ba','باء','ba'],['ت','Ta','تاء','ta'],['ث','Tsa','ثاء','tsa'],['ج','Jim','جيم','jim'],['ح','Ḥa','حاء','hha'],['خ','Kha','خاء','kha'],
+    ['د','Dal','دال','dal'],['ذ','Dzal','ذال','dzal'],['ر','Ra','راء','ra'],['ز','Zai','زاي','zai'],['س','Sin','سين','sin'],['ش','Syin','شين','syin'],['ص','Shad','صاد','shad'],['ض','Dhad','ضاد','dhad'],
+    ['ط','Tha','طاء','tha'],['ظ','Zha','ظاء','zha'],['ع','‘Ain','عين','ain'],['غ','Ghain','غين','ghain'],['ف','Fa','فاء','fa'],['ق','Qaf','قاف','qaf'],
+    ['ك','Kaf','كاف','kaf'],['ل','Lam','لام','lam'],['م','Mim','ميم','mim'],['ن','Nun','نون','nun'],['و','Wau','واو','wau'],['ه','Ha','هاء','ha'],['ء','Hamzah','همزة','hamzah'],['ي','Ya','ياء','ya']
+  ].map(([g, n, a, f]) => ({ g, n, a, f }));
+  const BY = Object.fromEntries(LETTERS.map(l => [l.g, l]));
+  const FAMILIES = ['ب ت ث','ج ح خ','د ذ','ر ز','س ش','ص ض','ط ظ','ع غ','ف ق'].map(s => s.split(' '));
+  const GROUPS = {
+    g1: 'ا ب ت ث ج ح خ', g2: 'د ذ ر ز س ش ص ض', g3: 'ط ظ ع غ ف ق', g4: 'ك ل م ن و ه ء ي',
+    mirip: FAMILIES.flat().join(' '), all: LETTERS.map(l => l.g).join(' ')
+  };
+  const FISH_COLORS = [['#ff7a59', '#e0553a'], ['#ffc93d', '#e8a800'], ['#ff7eb6', '#e0558f'], ['#a78bfa', '#7c5ee0'], ['#5fd38d', '#33a866'], ['#ffa94d', '#e9811f']];
+  const STAR_PATH = 'M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z';
+  const PRAISE = ['Masya Allah, hebat!', 'Pintar sekali!', 'Barakallah, benar!', 'Wah, dapat ikannya!', 'Alhamdulillah, tepat!'];
+
+  const $ = id => document.getElementById(id);
+  const stage = $('stage'), pond = $('pond'), boat = $('boat'), line = $('line');
+  const rnd = (a, b) => a + Math.random() * (b - a);
+  const pick = a => a[Math.floor(Math.random() * a.length)];
+  const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  const S = { muted: false, playing: false, paused: false, busy: false, fish: [], targets: [], ti: 0, caught: [], mistakes: 0, missOnTarget: 0, W: 0, H: 0, surf: 150, fw: 110, lanes: [], last: 0, boatTip: 0 };
+
+  /* ---------- suara ---------- */
+  let ac;
+  function actx() {
+    if (!ac) { const C = window.AudioContext || window.webkitAudioContext; if (C) ac = new C(); }
+    if (ac && ac.state === 'suspended') ac.resume();
+    return ac;
+  }
+  function tone(f, dur, type = 'sine', vol = .2, when = 0, slide) {
+    const a = actx(); if (!a || S.muted) return;
+    const t = a.currentTime + when, o = a.createOscillator(), g = a.createGain();
+    o.type = type; o.frequency.setValueAtTime(f, t);
+    if (slide) o.frequency.exponentialRampToValueAtTime(slide, t + dur);
+    g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + .01); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+    o.connect(g).connect(a.destination); o.start(t); o.stop(t + dur + .03);
+  }
+  const sfx = {
+    plop: () => tone(520, .18, 'sine', .22, 0, 160),
+    reel: () => { for (let i = 0; i < 6; i++) tone(700 + i * 60, .05, 'square', .04, i * .08); },
+    good: () => { tone(660, .15, 'sine', .16, .02); tone(880, .22, 'sine', .16, .12); },
+    bad: () => tone(240, .3, 'sine', .14, 0, 170),
+    win: () => [523, 659, 784, 1047].forEach((f, i) => tone(f, .28, 'triangle', .16, i * .12))
+  };
+
+  let voices = [];
+  const loadVoices = () => { try { voices = speechSynthesis.getVoices(); } catch (e) {} };
+  if ('speechSynthesis' in window) { loadVoices(); speechSynthesis.onvoiceschanged = loadVoices; }
+  // Rekaman suara guru (audio/<nama>.mp3); suara bawaan perangkat hanya cadangan.
+  const clips = {}; let curClip = null;
+  function stopVoice() { if (curClip) { curClip.pause(); curClip = null; } try { speechSynthesis.cancel(); } catch (e) {} }
+  function say(L) {
+    if (S.muted) return;
+    stopVoice();
+    const a = clips[L.f] || (clips[L.f] = new Audio('audio/' + L.f + '.mp3'));
+    a.currentTime = 0; curClip = a;
+    const p = a.play();
+    if (p && p.catch) p.catch(() => { if (curClip === a) tts(L); });
+  }
+  function tts(L) {
+    if (S.muted || !('speechSynthesis' in window)) return;
+    try {
+      speechSynthesis.cancel();
+      const ar = voices.find(v => /^ar/i.test(v.lang));
+      const id = voices.find(v => /^id/i.test(v.lang));
+      const u = new SpeechSynthesisUtterance(ar ? L.a : 'Huruf ' + L.n.replace('‘', ''));
+      if (ar) { u.voice = ar; u.lang = ar.lang; } else if (id) { u.voice = id; u.lang = id.lang; } else { u.lang = 'id-ID'; }
+      u.rate = .75; u.pitch = 1.1;
+      speechSynthesis.speak(u);
+    } catch (e) {}
+  }
+
+  function drawMute() {
+    $('muteBtn').innerHTML = S.muted
+      ? '<svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z" fill="#1d3557"/><path d="M16 9l5 6M21 9l-5 6" stroke="#d64545" stroke-width="2.2" stroke-linecap="round"/></svg>'
+      : '<svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z" fill="#1d3557"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="#1d3557" stroke-width="2" fill="none" stroke-linecap="round"/></svg>';
+    $('muteBtn').setAttribute('aria-pressed', S.muted);
+    $('muteBtn').setAttribute('aria-label', S.muted ? 'Nyalakan suara' : 'Matikan suara');
+  }
+
+  /* ---------- pemandangan ---------- */
+  function measure() {
+    S.W = stage.clientWidth; S.H = stage.clientHeight;
+    S.surf = Math.round(Math.max(S.W < 620 ? 190 : 150, S.H * .26));
+    S.fw = Math.round(Math.max(92, Math.min(150, S.W * .15)));
+    stage.style.setProperty('--surfpx', S.surf + 'px');
+    stage.style.setProperty('--surf', (S.surf / S.H * 100) + '%');
+    const top = S.surf + 30, bottom = S.H - 70 - S.fw * .66;
+    const n = Math.max(2, Math.min(5, Math.floor((bottom - top) / (S.fw * .78)) + 1));
+    S.lanes = Array.from({ length: n }, (_, i) => n === 1 ? top : top + (bottom - top) * i / (n - 1));
+  }
+  function decorate() {
+    const d = $('decor'); d.innerHTML = '';
+    const W = stage.clientWidth;
+    for (let x = 20; x < W; x += rnd(70, 150)) {
+      const w = document.createElement('div');
+      w.className = 'weed' + (Math.random() < .5 ? ' b' : '');
+      w.style.left = x + 'px'; w.style.height = rnd(40, 110) + 'px'; w.style.animationDelay = -rnd(0, 4) + 's';
+      d.appendChild(w);
+    }
+    for (let i = 0; i < 9; i++) {
+      const b = document.createElement('div'); const s = rnd(6, 16);
+      b.className = 'bubble';
+      Object.assign(b.style, { left: rnd(0, 100) + '%', width: s + 'px', height: s + 'px', animationDuration: rnd(6, 12) + 's', animationDelay: -rnd(0, 12) + 's' });
+      b.style.setProperty('--rise', (stage.clientHeight * .7) + 'px');
+      d.appendChild(b);
+    }
+  }
+
+  /* ---------- ikan ---------- */
+  function fishSVG(c, c2) {
+    return `<svg viewBox="0 0 120 80" aria-hidden="true"><g class="swim">
+      <path d="M24 40 L2 14 Q9 40 2 66 Z" fill="${c2}"/>
+      <path d="M46 14 Q62 -2 84 14 Z" fill="${c2}"/>
+      <ellipse cx="64" cy="40" rx="46" ry="30" fill="${c}"/>
+      <path d="M30 40 Q34 24 42 18" stroke="rgba(255,255,255,.35)" stroke-width="4" fill="none" stroke-linecap="round"/>
+      <circle cx="95" cy="31" r="6.5" fill="#fff"/><circle cx="97" cy="31" r="3.2" fill="#1d3557"/>
+      <path d="M109 46 q-4 4 -9 1" stroke="#1d3557" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+    </g></svg>`;
+  }
+  function chooseLetter() {
+    const t = S.targets[S.ti];
+    const live = S.fish.filter(f => !f.gone && !f.caught && f.L === t).length;
+    if (!live || Math.random() < .3) return t;
+    const pool = GROUPS[S.group].split(' ').filter(g => g !== t.g);
+    const fam = FAMILIES.find(f => f.includes(t.g));
+    if (fam && (S.group === 'mirip' || Math.random() < .4)) {
+      const sib = fam.filter(g => g !== t.g);
+      if (sib.length) return BY[pick(sib)];
+    }
+    return BY[pick(pool.length ? pool : LETTERS.map(l => l.g).filter(g => g !== t.g))];
+  }
+  function spawn(lane, L, enterFromEdge = true, x0) {
+    const dir = Math.random() < .5 ? 1 : -1;
+    const w = S.fw * rnd(.92, 1.08);
+    const [c, c2] = pick(FISH_COLORS);
+    const el = document.createElement('button');
+    el.type = 'button';
+    el.className = 'fish' + (dir < 0 ? ' left' : '');
+    el.style.setProperty('--w', w + 'px');
+    el.setAttribute('aria-label', 'Ikan huruf ' + L.n);
+    el.innerHTML = fishSVG(c, c2) + `<span class="badge" lang="ar">${L.g}</span>`;
+    const f = { el, L, lane, dir, w, h: w * .66, c, c2, speed: rnd(38, 70) * (S.W < 620 ? .8 : 1) * (reduced ? .6 : 1), phase: rnd(0, 6.28), caught: false, gone: false };
+    f.x = x0 != null ? x0 : enterFromEdge ? (dir > 0 ? -w - rnd(0, 160) : S.W + rnd(0, 160)) : rnd(0, S.W - w);
+    f.y = S.lanes[lane];
+    el.addEventListener('pointerdown', e => { e.preventDefault(); tap(f); });
+    el.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); tap(f); } });
+    pond.appendChild(el);
+    S.fish.push(f);
+    place(f, 0);
+    return f;
+  }
+  function place(f, t) {
+    const bobY = f.caught ? 0 : Math.sin(t / 700 + f.phase) * 6;
+    f.el.style.transform = `translate(${f.x}px, ${f.y + bobY}px)` + (f.rot ? ` rotate(${f.rot}deg) scale(${f.scale ?? 1})` : '');
+  }
+  function fillPond() {
+    pond.innerHTML = ''; S.fish = [];
+    const per = S.W >= 760 ? 2 : 1;
+    S.lanes.forEach((_, i) => {
+      for (let k = 0; k < per; k++) spawn(i, chooseLetter(), false, (S.W / per) * k + rnd(0, S.W / per - S.fw));
+    });
+    S.base = S.fish.length;
+  }
+  function ensureTarget() {
+    const t = S.targets[S.ti];
+    const onScreen = S.fish.some(f => !f.gone && !f.caught && f.L === t && f.x > -f.w * .5 && f.x < S.W - f.w * .5);
+    if (onScreen) return;
+    // ganti huruf salah satu ikan yang sedang di luar layar, atau datangkan ikan baru
+    const off = S.fish.find(f => !f.gone && !f.caught && (f.x < -f.w || f.x > S.W));
+    if (off) { off.L = t; off.el.querySelector('.badge').textContent = t.g; off.el.setAttribute('aria-label', 'Ikan huruf ' + t.n); off.x = off.dir > 0 ? -off.w : S.W; }
+    else spawn(Math.floor(Math.random() * S.lanes.length), t, true);
+  }
+
+  function loop(t) {
+    if (!S.playing) return;
+    const dt = Math.min(.05, (t - (S.last || t)) / 1000); S.last = t;
+    if (!S.paused) {
+      for (const f of S.fish) {
+        if (f.gone || f.caught) continue;
+        f.x += f.dir * f.speed * dt;
+        if ((f.dir > 0 && f.x > S.W + 20) || (f.dir < 0 && f.x < -f.w - 20)) {
+          f.gone = true; f.el.remove();
+          if (S.fish.filter(g => !g.gone).length < S.base) spawn(f.lane, chooseLetter(), true);
+        } else place(f, t);
+      }
+      S.fish = S.fish.filter(f => !f.gone);
+      if (S.fish.filter(f => !f.caught).every(f => f.L !== S.targets[S.ti])) ensureTarget();
+    }
+    requestAnimationFrame(loop);
+  }
+
+  /* ---------- kail ---------- */
+  function tween(ms, fn) {
+    return new Promise(res => {
+      const t0 = performance.now();
+      const step = now => {
+        const k = Math.min(1, (now - t0) / ms), e = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+        fn(e);
+        k < 1 ? requestAnimationFrame(step) : res();
+      };
+      requestAnimationFrame(step);
+    });
+  }
+  const boatTop = () => S.surf - 66;
+  function setBoat(tipX) {
+    const flip = tipX < 150;
+    boat.classList.toggle('flip', flip);
+    boat.style.left = (tipX - (flip ? 9 : 131)) + 'px';
+    S.boatTip = tipX;
+  }
+  const setLen = px => line.style.setProperty('--len', Math.max(0, px) + 'px');
+
+  async function tap(f) {
+    if (!S.playing || S.paused || S.busy || f.caught) return;
+    actx();
+    S.busy = true; f.caught = true;
+    const target = S.targets[S.ti];
+    const tipX = f.x + f.w * .5;
+    const from = S.boatTip;
+    const hookAt = () => f.y + f.h * .32 - (boatTop() + 4);
+    await tween(380, k => setBoat(from + (tipX - from) * k));
+    sfx.plop();
+    const depth = hookAt();
+    await tween(450, k => setLen(depth * k));
+    if (f.L === target) {
+      sfx.good();
+      clearHint();
+      toast(pick(PRAISE), 'good');
+      f.el.disabled = true;
+      await tween(220, k => { f.rot = -70 * k * f.dir; f.scale = 1; place(f, 0); });
+      sfx.reel();
+      const y0 = f.y;
+      await tween(650, k => { const len = depth * (1 - k); setLen(len); f.y = y0 - depth * k; place(f, 0); });
+      say(target);
+      // ikan melompat ke ember
+      const b = $('bucket').getBoundingClientRect(), s = stage.getBoundingClientRect();
+      const bx = b.left - s.left + b.width / 2 - f.w / 2, by = b.top - s.top + b.height / 2 - f.h / 2;
+      const x1 = f.x, y1 = f.y;
+      await tween(520, k => { f.x = x1 + (bx - x1) * k; f.y = y1 + (by - y1) * k - Math.sin(k * Math.PI) * 80; f.scale = 1 - .75 * k; f.rot = (-70 + 430 * k) * f.dir; place(f, 0); });
+      sparkle(bx + f.w / 2, by + f.h / 2);
+      f.gone = true; f.el.remove(); S.fish = S.fish.filter(g => g !== f);
+      S.caught.push({ L: target, c: f.c, c2: f.c2 });
+      updateCount(true);
+      if (S.fish.length < S.base) spawn(f.lane, chooseLetter(), true);
+      S.busy = false;
+      await wait(700);
+      if (!S.playing) return;
+      S.ti++;
+      if (S.ti >= S.targets.length) win(); else nextTarget();
+    } else {
+      sfx.bad();
+      S.mistakes++; S.missOnTarget++;
+      f.el.classList.add('shake');
+      toast(`Ini <span class="ar" lang="ar">${f.L.g}</span> ${f.L.n}. Cari ${S.hint === 'ear' ? 'huruf yang disebut' : `<span class="ar" lang="ar">${target.g}</span>`} ya!`, 'bad');
+      await tween(420, k => setLen(depth * (1 - k)));
+      f.el.classList.remove('shake');
+      f.caught = false; f.speed *= 1.6;
+      S.busy = false;
+      if (S.missOnTarget >= 2) showHint();
+      setTimeout(() => { if (S.playing && !S.paused) say(target); }, 500);
+    }
+  }
+  function showHint() {
+    const t = S.targets[S.ti];
+    ensureTarget();
+    S.fish.forEach(f => f.el.classList.toggle('hint', f.L === t));
+  }
+  function clearHint() { S.fish.forEach(f => f.el.classList.remove('hint')); }
+  function sparkle(x, y) {
+    for (let i = 0; i < 12; i++) {
+      const p = document.createElement('div'); p.className = 'spark';
+      p.style.background = pick(['#ffc93d', '#ff7a59', '#fff', '#5fd38d']);
+      p.style.left = x + 'px'; p.style.top = y + 'px';
+      stage.appendChild(p);
+      const a = rnd(0, 6.28), r = rnd(30, 70);
+      p.animate([{ transform: 'translate(0,0) scale(1)', opacity: 1 }, { transform: `translate(${Math.cos(a) * r}px,${Math.sin(a) * r}px) scale(.3)`, opacity: 0 }], { duration: 600, easing: 'ease-out' }).onfinish = () => p.remove();
+    }
+  }
+
+  /* ---------- alur permainan ---------- */
+  let toastTimer;
+  function toast(html, kind) {
+    const w = $('toastWrap'); w.innerHTML = `<div class="toast ${kind}">${html}</div>`;
+    clearTimeout(toastTimer); toastTimer = setTimeout(() => (w.innerHTML = ''), 2200);
+  }
+  function banner(html, ms = 1500) {
+    $('banner').innerHTML = html; $('bannerWrap').hidden = false;
+    return wait(ms).then(() => { $('bannerWrap').hidden = true; });
+  }
+  function updateCount(bump) {
+    $('count').textContent = `${S.caught.length}/${S.targets.length}`;
+    if (bump) { const b = $('bucket'); b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop'); }
+  }
+  function showTarget(reveal) {
+    const t = S.targets[S.ti], g = $('tGlyph');
+    const secret = S.hint === 'ear' && !reveal;
+    g.textContent = secret ? '?' : t.g;
+    g.classList.toggle('secret', secret);
+    g.classList.toggle('ar', !secret);
+    $('tName').textContent = secret ? 'Dengarkan!' : t.n;
+  }
+  async function nextTarget() {
+    S.missOnTarget = 0; clearHint();
+    showTarget(false);
+    ensureTarget();
+    const t = S.targets[S.ti];
+    say(t);
+    await banner(S.hint === 'ear' ? 'Dengarkan, lalu pancing!' : `Pancing ikan <span class="ar" lang="ar">${t.g}</span>`, 1300);
+  }
+
+  function readOptions() {
+    const fd = new FormData($('menuForm'));
+    S.group = fd.get('group'); S.hint = fd.get('hint'); S.n = +fd.get('count');
+    try { localStorage.setItem('mancing-opts', JSON.stringify({ group: S.group, hint: S.hint, n: S.n })); } catch (e) {}
+  }
+  function buildTargets() {
+    const pool = GROUPS[S.group].split(' ');
+    let seq = [];
+    while (seq.length < S.n) seq = seq.concat(shuffle(pool));
+    seq = seq.slice(0, S.n);
+    for (let i = 1; i < seq.length; i++) if (seq[i] === seq[i - 1]) [seq[i], seq[(i + 1) % seq.length]] = [seq[(i + 1) % seq.length], seq[i]];
+    return seq.map(g => BY[g]);
+  }
+  function start() {
+    readOptions(); actx();
+    S.targets = buildTargets(); S.ti = 0; S.caught = []; S.mistakes = 0; S.busy = false; S.paused = false;
+    $('menu').hidden = true; $('endOv').hidden = true; $('pauseOv').hidden = true; $('hud').hidden = false;
+    measure(); decorate(); setLen(0); setBoat(S.W / 2);
+    fillPond(); updateCount(false);
+    S.playing = true; S.last = 0; requestAnimationFrame(loop);
+    nextTarget();
+  }
+  function toMenu() {
+    S.playing = false; stopVoice();
+    $('hud').hidden = true; $('pauseOv').hidden = true; $('endOv').hidden = true; $('bannerWrap').hidden = true; $('toastWrap').innerHTML = '';
+    $('menu').hidden = false;
+  }
+  function win() {
+    S.playing = false; sfx.win();
+    const n = S.targets.length;
+    const stars = S.mistakes <= 1 ? 3 : S.mistakes <= Math.ceil(n / 3) ? 2 : 1;
+    $('stars').innerHTML = [0, 1, 2].map(i => `<svg viewBox="0 0 24 24" class="${i < stars ? 'on' : ''}"><path d="${STAR_PATH}" stroke-linejoin="round"/></svg>`).join('');
+    $('stars').setAttribute('aria-label', stars + ' bintang');
+    $('endMsg').textContent = `Kamu memancing ${n} ikan` + (S.mistakes ? ` dengan ${S.mistakes} kali salah pilih.` : ' tanpa salah sekali pun!');
+    $('tank').innerHTML = S.caught.map(c => `<div class="mini">${fishSVG(c.c, c.c2)}<span class="badge" lang="ar">${c.L.g}</span><small>${c.L.n}</small></div>`).join('');
+    $('hud').hidden = true;
+    $('endOv').hidden = false;
+  }
+
+  /* ---------- tombol ---------- */
+  $('menuForm').addEventListener('submit', e => { e.preventDefault(); start(); });
+  $('sayBtn').addEventListener('click', () => { actx(); say(S.targets[S.ti]); });
+  $('muteBtn').addEventListener('click', () => { S.muted = !S.muted; if (S.muted) stopVoice(); drawMute(); });
+  $('pauseBtn').addEventListener('click', () => { S.paused = true; stopVoice(); $('pauseOv').hidden = false; });
+  $('resumeBtn').addEventListener('click', () => { S.paused = false; S.last = 0; $('pauseOv').hidden = true; say(S.targets[S.ti]); });
+  $('menuBtn').addEventListener('click', toMenu);
+  $('againBtn').addEventListener('click', start);
+  $('toMenuBtn').addEventListener('click', toMenu);
+  addEventListener('resize', () => {
+    if (!S.playing) { measure(); decorate(); setBoat(S.W * .5); return; }
+    const old = S.lanes.slice(); measure();
+    S.fish.forEach(f => { if (!f.caught) f.y = S.lanes[Math.min(f.lane, S.lanes.length - 1)] ?? f.y; });
+    if (old.length !== S.lanes.length) S.fish.forEach(f => (f.lane = Math.min(f.lane, S.lanes.length - 1)));
+    decorate(); setBoat(Math.min(S.boatTip, S.W - 20));
+  });
+
+  try {
+    const o = JSON.parse(localStorage.getItem('mancing-opts') || 'null');
+    if (o) {
+      const set = (name, v) => { const el = document.querySelector(`input[name="${name}"][value="${v}"]`); if (el) el.checked = true; };
+      set('group', o.group); set('hint', o.hint); set('count', o.n);
+    }
+  } catch (e) {}
+  drawMute(); measure(); decorate(); setBoat(S.W * .5);
+  requestAnimationFrame(() => { if (!S.playing) { measure(); setBoat(S.W * .5); } });
+})();
+</script>
